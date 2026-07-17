@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conteúdos — dev.space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon"><i class="fas fa-code"></i></span>
+          <span class="logo-text">dev<span class="logo-destaque">.space</span></span>
+        </div>
+        <nav class="nav">
+          <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Início</a>
+          <a href="conteudos.html" class="nav-link active"><i class="fas fa-book"></i> Conteúdos</a>
+          <a href="pagamento.html" class="nav-link nav-link-destaque"><i class="fas fa-lock"></i> Área Paga</a>
+          <a href="admin.html" class="nav-link"><i class="fas fa-user-cog"></i> Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding: 2.5rem 0;">
+      <div class="container">
+        <div class="hero-text" style="text-align: center;">
+          <span class="hero-badge"><i class="fas fa-graduation-cap"></i> Biblioteca</span>
+          <h1 style="font-size: 2.5rem;"><i class="fas fa-book-open" style="color: #7c3aed;"></i> Conteúdos <span class="hero-destaque">Públicos</span></h1>
+          <p class="hero-sub" style="max-width: 100%;">
+            Acesse materiais gratuitos — conteúdos pagos estão na Área Paga
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="destaques" style="background: rgba(10, 10, 26, 0.5);">
+      <div class="container">
+        <div class="section-header">
+          <h2><i class="fas fa-star" style="color: #7c3aed;"></i> Todos os Conteúdos</h2>
+          <p>Materiais gratuitos para você aprender</p>
+        </div>
+        <div class="cards-grid" id="todosConteudos">
+          <div class="loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando...
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feito com <i class="fas fa-heart" style="color: #f0a500;"></i> e <i class="fas fa-mug-hot"></i> por um dev que se importa</p>
+      <p class="footer-small">2026 — dev.space</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

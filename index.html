@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dev.space — Aprenda com propósito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon"><i class="fas fa-code"></i></span>
+          <span class="logo-text">dev<span class="logo-destaque">.space</span></span>
+        </div>
+        <nav class="nav">
+          <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> Início</a>
+          <a href="conteudos.html" class="nav-link"><i class="fas fa-book"></i> Conteúdos</a>
+          <a href="pagamento.html" class="nav-link nav-link-destaque"><i class="fas fa-lock"></i> Área Paga</a>
+          <a href="admin.html" class="nav-link"><i class="fas fa-user-cog"></i> Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-text fade-in">
+            <span class="hero-badge"><i class="fas fa-rocket"></i> Bem-vindo</span>
+            <h1>Meu Cantinho <br /><span class="hero-destaque">Dev</span></h1>
+            <p class="hero-sub">
+              Conteúdos, ideias e código limpo — pra você aprender e evoluir.
+            </p>
+            <div class="hero-buttons">
+              <a href="conteudos.html" class="btn btn-primario"><i class="fas fa-compass"></i> Explorar conteúdos</a>
+              <a href="#sobre" class="btn btn-secundario"><i class="fas fa-arrow-right"></i> Saber mais</a>
+            </div>
+          </div>
+          <div class="hero-image fade-in">
+            <div class="hero-codigo">
+              <code>
+                <span class="code-roxo">function</span> <span class="code-amarelo">aprender</span>() {<br />
+                &nbsp;&nbsp;<span class="code-verde">return</span> <span class="code-azul">'código limpo'</span>;<br />
+                }
+              </code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="sobre" class="sobre">
+      <div class="container">
+        <div class="sobre-card fade-in">
+          <h2><i class="fas fa-user-code"></i> Quem sou eu</h2>
+          <p>
+            Sou um dev em evolução, apaixonado por código limpo e por ensinar.
+            Aqui você vai encontrar materiais gratuitos e outros com valor agregado.
+          </p>
+          <p class="sobre-chamada">
+            <strong>Bora codar com propósito?</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESTAQUES -->
+    <section class="destaques">
+      <div class="container">
+        <div class="section-header fade-in">
+          <h2><i class="fas fa-star" style="color: #7c3aed;"></i> Conteúdos em destaque</h2>
+          <p>Escolha o que faz sentido pra você agora</p>
+        </div>
+        <div class="cards-grid" id="cardsDestaque">
+          <div class="loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando...
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feito com <i class="fas fa-heart" style="color: #f0a500;"></i> e <i class="fas fa-mug-hot"></i> por um dev que se importa</p>
+      <p class="footer-small">2026 — dev.space</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Área Paga — dev.space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="estilo.css" />
+  <style>
+    .conteudos-pagos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .conteudo-pago-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 1.8rem 1.5rem;
+      border: 1px solid rgba(240, 165, 0, 0.2);
+      transition: all 0.4s;
+    }
+    .conteudo-pago-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(240, 165, 0, 0.5);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .conteudo-pago-card .card-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 0.15rem 0.7rem;
+      border-radius: 30px;
+      margin-bottom: 0.75rem;
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+    }
+    .conteudo-pago-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.4rem;
+      color: white;
+    }
+    .conteudo-pago-card p {
+      color: #a8b2d1;
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+    }
+    .conteudo-pago-card .card-link {
+      color: #a78bfa;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .conteudo-pago-card .card-link:hover {
+      color: #f0a500;
+      transform: translateX(4px);
+    }
+    .area-paga-header {
+      text-align: center;
+      padding: 1rem 0;
+    }
+    .area-paga-header .badge-estudante {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+      padding: 0.4rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    .area-paga-header .badge-estudante i {
+      margin-right: 0.5rem;
+    }
+    .btn-sair {
+      background: transparent;
+      border: 2px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+      padding: 0.4rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .btn-sair:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: #ef4444;
+    }
+
+    /* ===== AO VIVO - DENTRO DA ÁREA PAGA ===== */
+    .ao-vivo-area {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(240, 165, 0, 0.05));
+      border: 2px solid rgba(239, 68, 68, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-top: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: pulseGlow 3s infinite;
+    }
+    .ao-vivo-area::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.08), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .ao-vivo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(239, 68, 68, 0.15);
+      padding: 0.3rem 1.2rem;
+      border-radius: 30px;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .ao-vivo-badge .live-dot {
+      width: 12px;
+      height: 12px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: livePulse 1.5s infinite;
+    }
+    .ao-vivo-badge span {
+      color: #ef4444;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .ao-vivo-area h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: white;
+    }
+    .ao-vivo-area p {
+      color: #a8b2d1;
+      margin-bottom: 1.2rem;
+    }
+    .btn-ao-vivo {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      animation: pulseGlow 2s infinite;
+    }
+    .btn-ao-vivo:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.3);
+    }
+    .btn-ao-vivo .live-dot-small {
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: livePulse 1.5s infinite;
+      display: inline-block;
+    }
+    .live-status-text {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.5rem;
+    }
+    .live-status-text .online {
+      color: #34d399;
+    }
+    .live-status-text .offline {
+      color: #94a3b8;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #a8b2d1;
+    }
+    .loading i {
+      font-size: 2rem;
+      color: #7c3aed;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.7; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.1); }
+      50% { box-shadow: 0 0 40px rgba(239, 68, 68, 0.2); }
+    }
+
+    @media (max-width: 768px) {
+      .conteudos-pagos-grid {
+        grid-template-columns: 1fr;
+      }
+      .ao-vivo-area {
+        padding: 1.5rem;
+      }
+      .ao-vivo-area h3 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon"><i class="fas fa-code"></i></span>
+          <span class="logo-text">dev<span class="logo-destaque">.space</span></span>
+        </div>
+        <nav class="nav">
+          <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Início</a>
+          <a href="conteudos.html" class="nav-link"><i class="fas fa-book"></i> Conteúdos</a>
+          <a href="pagamento.html" class="nav-link nav-link-destaque active"><i class="fas fa-lock"></i> Área Paga</a>
+          <a href="admin.html" class="nav-link"><i class="fas fa-user-cog"></i> Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding: 2rem 0;">
+      <div class="container">
+        <div class="hero-grid" style="grid-template-columns: 1fr; text-align: center;">
+          <div class="hero-text">
+            <span class="hero-badge"><i class="fas fa-shield-alt"></i> Conteúdo exclusivo</span>
+            <h1 style="font-size: 2.8rem;">Área <span class="hero-destaque">Paga</span></h1>
+            <p class="hero-sub" style="max-width: 100%;">
+              Digite sua matrícula para acessar os conteúdos pagos
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sobre" style="padding-top: 0;">
+      <div class="container">
+        <div class="sobre-card" style="max-width: 700px;">
+          
+          <!-- ===== ÁREA DE LOGIN / MATRÍCULA ===== -->
+          <div id="areaLogin">
+            <h2><i class="fas fa-id-card" style="color: #7c3aed;"></i> Matrícula</h2>
+            <p style="margin-bottom: 1.5rem; color: #a8b2d1;">
+              Digite sua matrícula para liberar o acesso aos conteúdos pagos.
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+              <input 
+                type="text" 
+                id="codigoAcesso" 
+                placeholder="Digite sua matrícula" 
+                style="
+                  width: 100%;
+                  max-width: 300px;
+                  padding: 0.8rem 1rem;
+                  border-radius: 8px;
+                  border: 2px solid rgba(124, 58, 237, 0.3);
+                  background: rgba(255, 255, 255, 0.05);
+                  color: white;
+                  font-size: 1rem;
+                  text-align: center;
+                  letter-spacing: 2px;
+                  font-weight: 600;
+                  transition: border-color 0.3s;
+                "
+                onfocus="this.style.borderColor='#7c3aed'"
+                onblur="this.style.borderColor='rgba(124, 58, 237, 0.3)'"
+              />
+              <button id="btnVerificarCodigo" class="btn btn-primario" style="width: 100%; max-width: 300px; border: none; cursor: pointer;">
+                <i class="fas fa-unlock"></i> Validar Matrícula
+              </button>
+            </div>
+            
+            <div id="mensagemAcesso" style="margin-top: 1.5rem; font-weight: 600; min-height: 2rem;"></div>
+          </div>
+
+          <!-- ===== ÁREA DO ESTUDANTE (aparece após login) ===== -->
+          <div id="areaEstudante" style="display: none;">
+            <div class="area-paga-header">
+              <div class="badge-estudante">
+                <i class="fas fa-graduation-cap"></i> 
+                <span id="nomeEstudante">Estudante</span>
+              </div>
+              <button id="btnSair" class="btn-sair">
+                <i class="fas fa-sign-out-alt"></i> Sair
+              </button>
+            </div>
+
+            <!-- ===== CONTEÚDOS PAGOS ===== -->
+            <div style="margin-top: 1.5rem; border-top: 1px solid rgba(124, 58, 237, 0.15); padding-top: 1.5rem;">
+              <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: white;">
+                <i class="fas fa-lock" style="color: #f0a500;"></i> Conteúdos Pagos Liberados
+              </h3>
+              <div id="conteudosPagosLiberados">
+                <div class="loading"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>
+              </div>
+            </div>
+
+            <!-- ===== AO VIVO - DENTRO DA ÁREA PAGA ===== -->
+            <div class="ao-vivo-area" id="aoVivoArea">
+              <div class="ao-vivo-badge">
+                <span class="live-dot"></span>
+                <span>Ao Vivo</span>
+              </div>
+              <h3>🔴 Transmissão ao Vivo</h3>
+              <p>Assista agora a aula ao vivo com o professor. Participe e tire suas dúvidas em tempo real!</p>
+              <a href="live-viewer.html" class="btn-ao-vivo" target="_blank">
+                <span class="live-dot-small"></span>
+                Assistir Live
+              </a>
+              <div class="live-status-text">
+                <i class="fas fa-info-circle"></i> Status: 
+                <span id="statusLiveText" class="offline">Verificando...</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feito com <i class="fas fa-heart" style="color: #f0a500;"></i> e <i class="fas fa-mug-hot"></i> por um dev que se importa</p>
+      <p class="footer-small">2026 — dev.space</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      const areaLogin = document.getElementById('areaLogin');
+      const areaEstudante = document.getElementById('areaEstudante');
+      const botao = document.getElementById('btnVerificarCodigo');
+      const input = document.getElementById('codigoAcesso');
+      const mensagem = document.getElementById('mensagemAcesso');
+      const nomeEstudante = document.getElementById('nomeEstudante');
+      const btnSair = document.getElementById('btnSair');
+      const conteudosPagosDiv = document.getElementById('conteudosPagosLiberados');
+      const statusLiveText = document.getElementById('statusLiveText');
+
+      // ===== FUNÇÕES SUPABASE =====
+      async function carregarMatriculas() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('matriculas')
+            .select('*');
+
+          if (error) throw error;
+          return data || [];
+        } catch (error) {
+          console.error('Erro ao carregar matrículas:', error);
+          return [];
+        }
+      }
+
+      async function carregarConteudosPagos() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('conteudos')
+            .select('*')
+            .eq('acesso', 'pago')
+            .order('id', { ascending: false });
+
+          if (error) throw error;
+          return data || [];
+        } catch (error) {
+          console.error('Erro ao carregar conteúdos pagos:', error);
+          return [];
+        }
+      }
+
+      async function verificarStatusLive() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('live_status')
+            .select('*')
+            .eq('id', 1)
+            .single();
+
+          if (error && error.code !== 'PGRST116') throw error;
+
+          if (data && data.ativa) {
+            statusLiveText.textContent = '🟢 Ao Vivo!';
+            statusLiveText.className = 'online';
+          } else {
+            statusLiveText.textContent = '🔴 Offline';
+            statusLiveText.className = 'offline';
+          }
+        } catch (error) {
+          statusLiveText.textContent = '🔴 Offline';
+          statusLiveText.className = 'offline';
+        }
+      }
+
+      // ===== VERIFICAR ACESSO =====
+      async function verificarAcesso() {
+        const codigoDigitado = input.value.trim();
+        
+        if (codigoDigitado === '') {
+          mensagem.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Digite sua matrícula.';
+          mensagem.style.color = '#fbbf24';
+          return;
+        }
+
+        const matriculas = await carregarMatriculas();
+        const matriculaEncontrada = matriculas.find(m => m.codigo === codigoDigitado);
+
+        if (matriculaEncontrada) {
+          mensagem.innerHTML = '<i class="fas fa-check-circle"></i> Matrícula válida! Acesso liberado.';
+          mensagem.style.color = '#34d399';
+          localStorage.setItem('logado', 'true');
+          localStorage.setItem('matriculaAtiva', codigoDigitado);
+          localStorage.setItem('nomeEstudante', matriculaEncontrada.nome);
+          
+          mostrarAreaEstudante(matriculaEncontrada.nome);
+        } else {
+          mensagem.innerHTML = '<i class="fas fa-times-circle"></i> Matrícula inválida. Verifique e tente novamente.';
+          mensagem.style.color = '#f87171';
+          input.value = '';
+          input.focus();
+        }
+      }
+
+      // ===== MOSTRAR ÁREA DO ESTUDANTE =====
+      async function mostrarAreaEstudante(nome) {
+        areaLogin.style.display = 'none';
+        areaEstudante.style.display = 'block';
+        nomeEstudante.textContent = nome;
+        await renderizarConteudosPagos();
+        await verificarStatusLive();
+      }
+
+      // ===== RENDERIZAR CONTEÚDOS PAGOS =====
+      async function renderizarConteudosPagos() {
+        const pagos = await carregarConteudosPagos();
+
+        if (pagos.length === 0) {
+          conteudosPagosDiv.innerHTML = `
+            <p style="text-align: center; color: #a8b2d1; grid-column: 1 / -1; padding: 2rem 0;">
+              <i class="fas fa-inbox" style="font-size: 2rem; color: #cbd5e1; display: block; margin-bottom: 0.5rem;"></i>
+              Nenhum conteúdo pago disponível ainda.
+            </p>
+          `;
+          return;
+        }
+
+        conteudosPagosDiv.innerHTML = pagos.map(item => `
+          <div class="conteudo-pago-card">
+            <span class="card-tag">Pago</span>
+            <h3>${item.titulo}</h3>
+            <p>${item.descricao}</p>
+            ${item.arquivo ? 
+              `<a href="${item.arquivo}" target="_blank" class="card-link"><i class="fas fa-external-link-alt"></i> Acessar</a>` : 
+              `<span class="card-link" style="color: #64748b; cursor: default;">Em breve</span>`
+            }
+          </div>
+        `).join('');
+      }
+
+      // ===== SAIR =====
+      function sair() {
+        localStorage.removeItem('logado');
+        localStorage.removeItem('matriculaAtiva');
+        localStorage.removeItem('nomeEstudante');
+        areaLogin.style.display = 'block';
+        areaEstudante.style.display = 'none';
+        input.value = '';
+        mensagem.innerHTML = '';
+        mensagem.style.color = '';
+      }
+
+      // ===== EVENTOS =====
+      if (botao) {
+        botao.addEventListener('click', verificarAcesso);
+      }
+
+      if (input) {
+        input.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            verificarAcesso();
+          }
+        });
+      }
+
+      if (btnSair) {
+        btnSair.addEventListener('click', sair);
+      }
+
+      // ===== VERIFICA SESSÃO ATIVA =====
+      if (localStorage.getItem('logado') === 'true') {
+        const nome = localStorage.getItem('nomeEstudante') || 'Estudante';
+        const matricula = localStorage.getItem('matriculaAtiva');
+        if (matricula) {
+          carregarMatriculas().then(matriculas => {
+            const valida = matriculas.some(m => m.codigo === matricula);
+            if (valida) {
+              mostrarAreaEstudante(nome);
+            } else {
+              sair();
+            }
+          });
+        }
+      }
+
+      // ===== VERIFICA STATUS DA LIVE A CADA 10 SEGUNDOS =====
+      setInterval(verificarStatusLive, 10000);
+
+    })();
+  </script>
+</body>
+</html>

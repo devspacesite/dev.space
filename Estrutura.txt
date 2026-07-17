@@ -1,0 +1,11 @@
+/meu-projeto/
+├── index.html
+├── conteudos.html       ← Conteúdos públicos (SEM LIVE)
+├── pagamento.html       ← Área Paga (COM LIVE DENTRO!)
+├── admin.html
+├── live-admin.html      ← ADMIN: Iniciar Live
+├── live-viewer.html     ← Assistir Live (só acessa via Área Paga)
+├── estilo.css
+├── main.js
+├── config.js
+└── README.md

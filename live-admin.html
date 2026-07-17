@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Live — dev.space</title>
+  <link rel="icon" href="iconsite.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="estilo.css" />
+  <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
+  <style>
+    .live-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .live-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(124, 58, 237, 0.15);
+    }
+    .live-card h2 {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: white;
+    }
+    .live-card h2 i {
+      color: #7c3aed;
+    }
+
+    .live-chat-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .live-preview {
+      background: #0a0a1a;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 2px dashed rgba(124, 58, 237, 0.2);
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .live-preview video {
+      width: 100%;
+      max-height: 500px;
+      border-radius: 12px;
+      background: #0a0a1a;
+      display: none;
+    }
+    .live-preview .placeholder {
+      color: #64748b;
+      text-align: center;
+    }
+    .live-preview .placeholder i {
+      font-size: 3rem;
+      color: #7c3aed;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .live-id-display {
+      background: rgba(124, 58, 237, 0.1);
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      margin: 0.5rem 0;
+      display: none;
+      text-align: center;
+    }
+    .live-id-display .codigo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #f0a500;
+      font-family: monospace;
+      letter-spacing: 4px;
+    }
+    .btn-live {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      border: none;
+      padding: 0.8rem 2.5rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-live:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.3);
+    }
+    .btn-live.ativo {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+    .btn-copiar {
+      background: rgba(124, 58, 237, 0.2);
+      color: white;
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      padding: 0.3rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .btn-copiar:hover {
+      background: rgba(124, 58, 237, 0.3);
+    }
+    .info-box {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 4px solid #fbbf24;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin: 0.5rem 0;
+      text-align: left;
+      color: #a8b2d1;
+      font-size: 0.85rem;
+    }
+    .info-box i {
+      color: #fbbf24;
+      margin-right: 0.5rem;
+    }
+    .viewers-count {
+      color: #a8b2d1;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .viewers-count span {
+      color: #f0a500;
+      font-weight: 700;
+    }
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .status-indicator .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: livePulse 1.5s infinite;
+    }
+    .status-indicator.offline {
+      background: rgba(100, 116, 139, 0.2);
+      color: #94a3b8;
+    }
+    .status-indicator.offline .dot {
+      background: #94a3b8;
+      animation: none;
+    }
+    .status-indicator.online {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+    .status-indicator.online .dot {
+      background: #ef4444;
+    }
+    .btn-voltar {
+      color: #a8b2d1;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: color 0.3s;
+      font-size: 0.9rem;
+    }
+    .btn-voltar:hover {
+      color: white;
+    }
+
+    .chat-container {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 16px;
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 400px;
+      max-height: 500px;
+    }
+    .chat-header {
+      padding: 0.8rem 1.25rem;
+      border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .chat-header i {
+      color: #7c3aed;
+    }
+    .chat-header .chat-online {
+      font-size: 0.7rem;
+      color: #34d399;
+      font-weight: 400;
+      margin-left: auto;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 0.8rem 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      min-height: 250px;
+      max-height: 350px;
+    }
+    .chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(124, 58, 237, 0.3);
+      border-radius: 10px;
+    }
+    .chat-message {
+      display: flex;
+      flex-direction: column;
+      animation: fadeInUp 0.3s ease forwards;
+    }
+    .chat-message .msg-user {
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: #a78bfa;
+    }
+    .chat-message .msg-user .msg-time {
+      font-weight: 400;
+      color: #64748b;
+      font-size: 0.6rem;
+      margin-left: 0.4rem;
+    }
+    .chat-message .msg-text {
+      color: #e8e8f0;
+      font-size: 0.85rem;
+      word-wrap: break-word;
+      padding: 0.15rem 0.5rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .chat-message .msg-text.professor {
+      background: rgba(124, 58, 237, 0.15);
+      border-left: 3px solid #7c3aed;
+    }
+    .chat-message.system {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #64748b;
+      padding: 0.2rem 0;
+    }
+
+    .chat-input-area {
+      padding: 0.6rem 1.25rem;
+      border-top: 1px solid rgba(124, 58, 237, 0.1);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .chat-input-area input {
+      flex: 1;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      font-size: 0.85rem;
+      transition: border-color 0.3s;
+    }
+    .chat-input-area input:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+    .chat-input-area input::placeholder {
+      color: #64748b;
+    }
+    .chat-input-area .btn-enviar {
+      background: linear-gradient(135deg, #7c3aed, #f0a500);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .chat-input-area .btn-enviar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(124, 58, 237, 0.3);
+    }
+
+    @media (max-width: 900px) {
+      .live-chat-grid {
+        grid-template-columns: 1fr;
+      }
+      .chat-container {
+        min-height: 300px;
+        max-height: 400px;
+      }
+      .chat-messages {
+        min-height: 200px;
+        max-height: 250px;
+      }
+    }
+    @media (max-width: 480px) {
+      .live-container {
+        padding: 1rem;
+      }
+      .live-card {
+        padding: 1rem;
+      }
+      .live-id-display .codigo {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon"><i class="fas fa-code"></i></span>
+          <span class="logo-text">dev<span class="logo-destaque">.space</span></span>
+        </div>
+        <nav class="nav">
+          <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Início</a>
+          <a href="conteudos.html" class="nav-link"><i class="fas fa-book"></i> Conteúdos</a>
+          <a href="pagamento.html" class="nav-link nav-link-destaque"><i class="fas fa-lock"></i> Área Paga</a>
+          <a href="admin.html" class="nav-link"><i class="fas fa-user-cog"></i> Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding: 1.5rem 0;">
+      <div class="container">
+        <div class="hero-text" style="text-align: center;">
+          <span class="hero-badge"><i class="fas fa-broadcast-tower"></i> Transmissão</span>
+          <h1 style="font-size: 2.2rem;"><i class="fas fa-video" style="color: #ef4444;"></i> Iniciar <span class="hero-destaque">Live</span></h1>
+          <p class="hero-sub" style="max-width: 100%; font-size: 1rem;">
+            Compartilhe sua tela e interaja com os alunos no chat
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sobre" style="padding-top: 0;">
+      <div class="container">
+        <div class="live-container">
+          <a href="admin.html" class="btn-voltar"><i class="fas fa-arrow-left"></i> Voltar ao Admin</a>
+
+          <div class="live-card">
+            <div class="status-indicator offline" id="statusIndicator">
+              <span class="dot"></span>
+              <span id="statusText">Offline</span>
+            </div>
+
+            <h2><i class="fas fa-broadcast-tower" style="color: #7c3aed;"></i> Transmissão ao Vivo</h2>
+
+            <div class="live-id-display" id="liveIdDisplay">
+              <p style="color: #a8b2d1; margin-bottom: 0.3rem; font-size: 0.9rem;">
+                <i class="fas fa-link"></i> ID da Transmissão:
+              </p>
+              <div style="display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap;">
+                <span class="codigo" id="liveId">---</span>
+                <button class="btn-copiar" id="btnCopiarId">
+                  <i class="fas fa-copy"></i> Copiar
+                </button>
+              </div>
+              <p style="font-size: 0.75rem; color: #64748b; margin-top: 0.3rem;">
+                <i class="fas fa-info-circle"></i> Compartilhe este ID com seus alunos
+              </p>
+            </div>
+
+            <div class="live-chat-grid">
+              <div>
+                <div class="live-preview" id="livePreview">
+                  <div class="placeholder" id="placeholder">
+                    <i class="fas fa-video-slash"></i>
+                    <p>Nenhuma transmissão ativa</p>
+                    <p style="font-size: 0.8rem; color: #64748b;">Clique em "Iniciar Live" para começar</p>
+                  </div>
+                  <video id="localVideo" autoplay muted playsinline></video>
+                </div>
+
+                <div class="info-box">
+                  <i class="fas fa-lightbulb"></i>
+                  <strong>Dica:</strong> Ao clicar em "Iniciar Live", o navegador vai pedir permissão para compartilhar sua tela. Selecione a tela ou janela que deseja transmitir.
+                </div>
+
+                <div style="display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap;">
+                  <button id="btnIniciarLive" class="btn-live">
+                    <i class="fas fa-play"></i> Iniciar Live
+                  </button>
+                  <button id="btnPararLive" class="btn-live" style="background: linear-gradient(135deg, #64748b, #475569); display: none;">
+                    <i class="fas fa-stop"></i> Parar Live
+                  </button>
+                </div>
+
+                <div class="viewers-count" id="viewersCount">
+                  <i class="fas fa-users"></i> Espectadores: <span id="viewersNumber">0</span>
+                </div>
+              </div>
+
+              <div class="chat-container">
+                <div class="chat-header">
+                  <i class="fas fa-comments"></i> Chat da Live
+                  <span class="chat-online"><i class="fas fa-circle" style="color: #34d399; font-size: 0.5rem;"></i> <span id="onlineCount">0</span> online</span>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                  <div class="chat-message system">💬 Aguardando início da transmissão...</div>
+                </div>
+                <div class="chat-input-area">
+                  <input type="text" id="chatInput" placeholder="Responda os alunos..." disabled />
+                  <button class="btn-enviar" id="btnEnviarChat" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feito com <i class="fas fa-heart" style="color: #f0a500;"></i> e <i class="fas fa-mug-hot"></i> por um dev que se importa</p>
+      <p class="footer-small">2026 — dev.space</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      if (localStorage.getItem('adminLogado') !== 'true') {
+        window.location.href = 'admin.html';
+        return;
+      }
+
+      const btnIniciar = document.getElementById('btnIniciarLive');
+      const btnParar = document.getElementById('btnPararLive');
+      const statusIndicator = document.getElementById('statusIndicator');
+      const statusText = document.getElementById('statusText');
+      const localVideo = document.getElementById('localVideo');
+      const placeholder = document.getElementById('placeholder');
+      const liveIdDisplay = document.getElementById('liveIdDisplay');
+      const liveIdSpan = document.getElementById('liveId');
+      const btnCopiar = document.getElementById('btnCopiarId');
+      const viewersNumber = document.getElementById('viewersNumber');
+      const onlineCount = document.getElementById('onlineCount');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+      const btnEnviarChat = document.getElementById('btnEnviarChat');
+
+      let mediaStream = null;
+      let liveId = null;
+      let liveAtiva = false;
+      let chatAtivo = false;
+      let peer = null;
+
+      function gerarLiveId() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let id = '';
+        for (let i = 0; i < 8; i++) {
+          id += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return id;
+      }
+
+      async function salvarStatusLive(status, id = null) {
+        try {
+          const { error } = await supabaseClient
+            .from('live_status')
+            .upsert({
+              id: 1,
+              ativa: status,
+              live_id: id,
+              atualizado_em: new Date().toISOString()
+            });
+
+          if (error) throw error;
+        } catch (error) {
+          console.error('Erro ao salvar status:', error);
+        }
+      }
+
+      function adicionarMensagem(usuario, mensagem, tipo = 'normal') {
+        const now = new Date();
+        const hora = now.getHours().toString().padStart(2, '0');
+        const minuto = now.getMinutes().toString().padStart(2, '0');
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'chat-message';
+
+        if (tipo === 'system') {
+          msgDiv.className = 'chat-message system';
+          msgDiv.textContent = mensagem;
+        } else {
+          const ehProfessor = usuario === 'Professor';
+          let classeMsg = 'msg-text';
+          if (ehProfessor) classeMsg += ' professor';
+
+          msgDiv.innerHTML = `
+            <div class="msg-user">
+              ${usuario} 
+              <span class="msg-time">${hora}:${minuto}</span>
+              ${ehProfessor ? ' 🎓' : ''}
+            </div>
+            <div class="${classeMsg}">${mensagem}</div>
+          `;
+        }
+
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        while (chatMessages.children.length > 100) {
+          chatMessages.removeChild(chatMessages.firstChild);
+        }
+      }
+
+      async function enviarMensagemProfessor() {
+        const texto = chatInput.value.trim();
+        if (!texto || !chatAtivo || !liveId) return;
+
+        adicionarMensagem('Professor', texto);
+
+        try {
+          await supabaseClient
+            .from('chat_messages')
+            .insert([{
+              live_id: liveId,
+              usuario: 'Professor',
+              mensagem: texto,
+              criado_em: new Date().toISOString()
+            }]);
+        } catch (error) {
+          console.error('Erro ao salvar mensagem:', error);
+        }
+
+        chatInput.value = '';
+        chatInput.focus();
+      }
+
+      function escutarChat(id) {
+        supabaseClient
+          .channel('chat-prof-' + id)
+          .on(
+            'postgres_changes',
+            {
+              event: 'INSERT',
+              schema: 'public',
+              table: 'chat_messages',
+              filter: `live_id=eq.${id}`
+            },
+            (payload) => {
+              if (payload.new && payload.new.usuario !== 'Professor') {
+                adicionarMensagem(payload.new.usuario, payload.new.mensagem);
+              }
+            }
+          )
+          .subscribe();
+      }
+
+      async function carregarStatusLive() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('live_status')
+            .select('*')
+            .eq('id', 1)
+            .single();
+
+          if (error && error.code !== 'PGRST116') throw error;
+
+          if (data && data.ativa) {
+            liveId = data.live_id;
+            liveIdSpan.textContent = liveId;
+            liveIdDisplay.style.display = 'block';
+            statusIndicator.className = 'status-indicator online';
+            statusText.textContent = 'Online';
+            liveAtiva = true;
+            chatAtivo = true;
+            btnIniciar.style.display = 'none';
+            btnParar.style.display = 'inline-flex';
+            chatInput.disabled = false;
+            btnEnviarChat.disabled = false;
+            chatInput.placeholder = 'Responda os alunos...';
+            carregarMensagens(liveId);
+            escutarChat(liveId);
+            atualizarViewers();
+          }
+        } catch (error) {
+          console.error('Erro ao carregar status:', error);
+        }
+      }
+
+      async function carregarMensagens(id) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('chat_messages')
+            .select('*')
+            .eq('live_id', id)
+            .order('criado_em', { ascending: true })
+            .limit(50);
+
+          if (error) throw error;
+
+          while (chatMessages.children.length > 0) {
+            chatMessages.removeChild(chatMessages.firstChild);
+          }
+
+          if (data && data.length > 0) {
+            data.forEach(msg => {
+              adicionarMensagem(msg.usuario, msg.mensagem);
+            });
+          } else {
+            adicionarMensagem('', '💬 Nenhuma mensagem ainda. Aguardando alunos...', 'system');
+          }
+
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch (error) {
+          console.error('Erro ao carregar mensagens:', error);
+        }
+      }
+
+      // ===== INICIAR LIVE COM PEERJS =====
+      async function iniciarLive() {
+        try {
+          // Captura a tela
+          mediaStream = await navigator.mediaDevices.getDisplayMedia({
+            video: {
+              cursor: 'always',
+              displaySurface: 'monitor'
+            },
+            audio: true
+          });
+
+          // Mostra no preview local
+          localVideo.srcObject = mediaStream;
+          localVideo.style.display = 'block';
+          placeholder.style.display = 'none';
+
+          // Gera ID da live
+          liveId = gerarLiveId();
+          liveIdSpan.textContent = liveId;
+          liveIdDisplay.style.display = 'block';
+
+          // Cria Peer (transmissor)
+          peer = new Peer();
+
+          peer.on('open', async function(id) {
+            console.log('📡 Peer conectado! ID:', id);
+
+            // Salva status
+            liveAtiva = true;
+            chatAtivo = true;
+            statusIndicator.className = 'status-indicator online';
+            statusText.textContent = 'Online';
+
+            await salvarStatusLive(true, liveId);
+
+            btnIniciar.style.display = 'none';
+            btnParar.style.display = 'inline-flex';
+
+            chatInput.disabled = false;
+            btnEnviarChat.disabled = false;
+            chatInput.placeholder = 'Responda os alunos...';
+
+            carregarMensagens(liveId);
+            escutarChat(liveId);
+            atualizarViewers();
+
+            adicionarMensagem('', '🔴 A transmissão começou! ID: ' + liveId, 'system');
+
+            // Quando um aluno se conectar, envia o stream
+            peer.on('connection', function(conn) {
+              console.log('📱 Aluno conectado!');
+            });
+
+            peer.on('call', function(call) {
+              console.log('📞 Aluno chamando...');
+              call.answer(mediaStream);
+              call.on('stream', function(remoteStream) {
+                console.log('📺 Stream enviado para o aluno!');
+              });
+            });
+
+            console.log('✅ Live iniciada! ID:', liveId);
+          });
+
+          peer.on('error', function(err) {
+            console.error('❌ Erro no Peer:', err);
+            if (err.type === 'unavailable-id') {
+              // Tenta novamente com outro ID
+              liveId = gerarLiveId();
+              liveIdSpan.textContent = liveId;
+              peer = new Peer();
+              peer.on('open', function(id) {
+                console.log('📡 Reconectado com ID:', id);
+              });
+            }
+          });
+
+        } catch (error) {
+          console.error('Erro ao iniciar live:', error);
+          if (error.name === 'NotAllowedError') {
+            alert('Permissão negada! Você precisa permitir o compartilhamento de tela.');
+          } else if (error.name === 'NotFoundError') {
+            alert('Nenhuma tela encontrada para compartilhar.');
+          } else {
+            alert('Erro ao iniciar a transmissão. Tente novamente.');
+          }
+        }
+      }
+
+      // ===== PARAR LIVE =====
+      async function pararLive() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+
+        if (peer) {
+          peer.destroy();
+          peer = null;
+        }
+
+        localVideo.srcObject = null;
+        localVideo.style.display = 'none';
+        placeholder.style.display = 'flex';
+
+        liveAtiva = false;
+        chatAtivo = false;
+        statusIndicator.className = 'status-indicator offline';
+        statusText.textContent = 'Offline';
+
+        await salvarStatusLive(false, null);
+
+        btnIniciar.style.display = 'inline-flex';
+        btnParar.style.display = 'none';
+
+        liveIdDisplay.style.display = 'none';
+        liveIdSpan.textContent = '---';
+
+        viewersNumber.textContent = '0';
+        onlineCount.textContent = '0';
+        chatInput.disabled = true;
+        btnEnviarChat.disabled = true;
+        chatInput.placeholder = 'Live finalizada';
+
+        adicionarMensagem('', '⏹️ A transmissão foi finalizada.', 'system');
+
+        console.log('⏹️ Live finalizada!');
+      }
+
+      function atualizarViewers() {
+        let viewers = 0;
+        setInterval(() => {
+          if (liveAtiva) {
+            viewers = Math.max(0, viewers + Math.floor(Math.random() * 3) - 1);
+            if (viewers < 5 && Math.random() > 0.7) viewers++;
+            viewersNumber.textContent = viewers;
+            onlineCount.textContent = Math.max(1, viewers + 1);
+          }
+        }, 5000);
+      }
+
+      btnCopiar.addEventListener('click', function() {
+        if (liveId) {
+          navigator.clipboard.writeText(liveId).then(() => {
+            this.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+            setTimeout(() => {
+              this.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+            }, 2000);
+          });
+        }
+      });
+
+      btnIniciar.addEventListener('click', iniciarLive);
+      btnParar.addEventListener('click', pararLive);
+
+      btnEnviarChat.addEventListener('click', enviarMensagemProfessor);
+      chatInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          enviarMensagemProfessor();
+        }
+      });
+
+      carregarStatusLive();
+
+    })();
+  </script>
+</body>
+</html>

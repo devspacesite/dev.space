@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — dev.space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="estilo.css" />
+  <style>
+    .admin-panel {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 2.5rem;
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .admin-panel h2 {
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: white;
+    }
+    .admin-panel h2 i {
+      color: #7c3aed;
+    }
+    .admin-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .admin-form label {
+      font-weight: 600;
+      color: #e8e8f0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .admin-form label i {
+      color: #7c3aed;
+    }
+    .admin-form input,
+    .admin-form textarea,
+    .admin-form select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      border: 2px solid rgba(124, 58, 237, 0.2);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.25s;
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+    .admin-form input:focus,
+    .admin-form textarea:focus,
+    .admin-form select:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+    .admin-form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    .admin-form .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .admin-form .btn-enviar {
+      background: linear-gradient(135deg, #7c3aed, #f0a500);
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .admin-form .btn-enviar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(124, 58, 237, 0.4);
+    }
+    .admin-form .btn-enviar:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .admin-section {
+      margin-top: 2.5rem;
+      border-top: 1px solid rgba(124, 58, 237, 0.15);
+      padding-top: 2rem;
+    }
+    .admin-section h3 {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: white;
+    }
+    .admin-section h3 i {
+      color: #7c3aed;
+    }
+    .item-admin {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #7c3aed;
+    }
+    .item-admin .info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .item-admin .info strong {
+      font-size: 1rem;
+      color: white;
+    }
+    .item-admin .info small {
+      color: #a8b2d1;
+      font-size: 0.8rem;
+    }
+    .item-admin .acoes {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .item-admin .acoes button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .item-admin .acoes .btn-excluir {
+      color: #ef4444;
+    }
+    .item-admin .acoes .btn-excluir:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+    .item-admin .acoes .btn-copiar {
+      color: #3b82f6;
+    }
+    .item-admin .acoes .btn-copiar:hover {
+      background: rgba(59, 130, 246, 0.1);
+    }
+    .tag-status {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 0.1rem 0.6rem;
+      border-radius: 30px;
+    }
+    .tag-status.publico {
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+    }
+    .tag-status.pago {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+    }
+    .tag-status.ativa {
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+    }
+    .sem-conteudos {
+      color: #a8b2d1;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+    .grid-2-colunas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .codigo-gerado {
+      background: rgba(10, 10, 26, 0.8);
+      color: #f0a500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      font-weight: 700;
+    }
+    .btn-gerar {
+      background: rgba(124, 58, 237, 0.2);
+      color: white;
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      padding: 0.5rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-gerar:hover {
+      background: rgba(124, 58, 237, 0.3);
+    }
+    .btn-gerar i {
+      color: #7c3aed;
+    }
+    .matricula-pronta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      border: 2px dashed rgba(240, 165, 0, 0.3);
+    }
+    .info-admin {
+      background: rgba(124, 58, 237, 0.1);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #a78bfa;
+      border: 1px solid rgba(124, 58, 237, 0.15);
+    }
+    .info-admin i {
+      font-size: 1.2rem;
+    }
+    .login-admin {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .login-admin h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .login-admin .input-senha {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      border: 2px solid rgba(124, 58, 237, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 4px;
+      font-weight: 600;
+    }
+    .login-admin .input-senha:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+    .login-admin .btn-login {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed, #f0a500);
+      color: white;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .login-admin .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(124, 58, 237, 0.4);
+    }
+    .login-admin .mensagem-erro {
+      color: #f87171;
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 600;
+      min-height: 2rem;
+    }
+    .login-admin .senha-incorreta {
+      animation: shake 0.5s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #a8b2d1;
+    }
+    .loading i {
+      font-size: 2rem;
+      color: #7c3aed;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .file-upload-area {
+      border: 2px dashed rgba(124, 58, 237, 0.2);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .file-upload-area:hover {
+      border-color: #7c3aed;
+      background: rgba(124, 58, 237, 0.05);
+    }
+    .file-upload-area.dragover {
+      border-color: #7c3aed;
+      background: rgba(124, 58, 237, 0.1);
+    }
+    .file-upload-area i {
+      font-size: 2.5rem;
+      color: #64748b;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .file-upload-area p {
+      color: #a8b2d1;
+      font-size: 0.9rem;
+    }
+    .file-upload-area .file-name {
+      color: white;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .file-input-hidden {
+      display: none;
+    }
+    .upload-progress {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+      display: none;
+    }
+    .upload-progress .progress-bar {
+      height: 100%;
+      background: linear-gradient(135deg, #7c3aed, #f0a500);
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .upload-status {
+      font-size: 0.8rem;
+      color: #a8b2d1;
+      margin-top: 0.25rem;
+    }
+
+    /* ===== BOTÃO INICIAR LIVE ===== */
+    .btn-live-admin {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-live-admin:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.3);
+    }
+    .btn-live-admin i {
+      color: white;
+    }
+    .live-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+    }
+    .live-status-badge.online {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.1);
+    }
+    .live-status-badge.offline {
+      color: #94a3b8;
+      background: rgba(100, 116, 139, 0.1);
+    }
+    .live-status-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .live-status-badge.online .dot {
+      background: #34d399;
+      animation: livePulse 1.5s infinite;
+    }
+    .live-status-badge.offline .dot {
+      background: #94a3b8;
+    }
+
+    @media (max-width: 768px) {
+      .admin-form .form-row {
+        grid-template-columns: 1fr;
+      }
+      .grid-2-colunas {
+        grid-template-columns: 1fr;
+      }
+      .item-admin {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .item-admin .acoes {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .matricula-pronta {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon"><i class="fas fa-code"></i></span>
+          <span class="logo-text">dev<span class="logo-destaque">.space</span></span>
+        </div>
+        <nav class="nav">
+          <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Início</a>
+          <a href="conteudos.html" class="nav-link"><i class="fas fa-book"></i> Conteúdos</a>
+          <a href="pagamento.html" class="nav-link nav-link-destaque"><i class="fas fa-lock"></i> Área Paga</a>
+          <a href="admin.html" class="nav-link active" style="border-bottom-color: #7c3aed;"><i class="fas fa-user-cog"></i> Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding: 2rem 0;">
+      <div class="container">
+        <div class="hero-text" style="text-align: center;">
+          <span class="hero-badge"><i class="fas fa-user-cog"></i> Administrativo</span>
+          <h1 style="font-size: 2.2rem;"><i class="fas fa-user-cog" style="color: #7c3aed;"></i> Painel <span class="hero-destaque">Administrativo</span></h1>
+          <p class="hero-sub" style="max-width: 100%;">
+            Gerencie matrículas, conteúdos e transmissões ao vivo
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sobre" style="padding-top: 0;">
+      <div class="container">
+
+        <!-- TELA DE LOGIN ADMIN -->
+        <div id="telaLoginAdmin" class="admin-panel login-admin">
+          <h2><i class="fas fa-lock" style="color: #7c3aed;"></i> Acesso Administrativo</h2>
+          <p style="text-align: center; color: #a8b2d1; margin-bottom: 1.5rem;">
+            Digite a senha de administrador para acessar o painel.
+          </p>
+          <form id="formLoginAdmin">
+            <input 
+              type="password" 
+              id="senhaAdmin" 
+              class="input-senha" 
+              placeholder="Digite a senha" 
+              maxlength="10"
+              autofocus
+            />
+            <button type="submit" class="btn-login" style="margin-top: 1rem;">
+              <i class="fas fa-unlock"></i> Acessar Painel
+            </button>
+            <div id="mensagemLoginAdmin" class="mensagem-erro"></div>
+          </form>
+        </div>
+
+        <!-- PAINEL ADMIN -->
+        <div id="painelAdmin" class="admin-panel" style="display: none;">
+          
+          <div class="info-admin">
+            <i class="fas fa-info-circle"></i>
+            <span>Gerencie as matrículas dos estudantes, os conteúdos e as transmissões ao vivo.</span>
+          </div>
+
+          <!-- ===== BOTÃO INICIAR LIVE ===== -->
+          <div style="margin-bottom: 2rem; background: rgba(239, 68, 68, 0.05); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(239, 68, 68, 0.15);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="color: white; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+                  <i class="fas fa-broadcast-tower" style="color: #ef4444;"></i> Transmissão ao Vivo
+                </h3>
+                <div id="liveStatusAdmin" class="live-status-badge offline">
+                  <span class="dot"></span>
+                  <span id="liveStatusText">Offline</span>
+                </div>
+              </div>
+              <a href="live-admin.html" class="btn-live-admin" target="_blank">
+                <i class="fas fa-play"></i> Iniciar Live
+              </a>
+            </div>
+          </div>
+
+          <!-- GERENCIAR MATRÍCULAS -->
+          <h2><i class="fas fa-id-card" style="color: #7c3aed;"></i> Gerenciar Matrículas</h2>
+          
+          <div class="grid-2-colunas">
+            <div>
+              <form id="formMatricula" class="admin-form">
+                <div>
+                  <label for="nomeEstudanteInput"><i class="fas fa-user"></i> Nome do Estudante</label>
+                  <input type="text" id="nomeEstudanteInput" placeholder="Ex: João Silva" required />
+                </div>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                  <button type="button" id="btnGerarCodigo" class="btn-gerar">
+                    <i class="fas fa-sync-alt"></i> Gerar Matrícula
+                  </button>
+                  <button type="submit" class="btn-enviar" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                    <i class="fas fa-plus"></i> Cadastrar
+                  </button>
+                </div>
+                <div id="codigoGerado" class="matricula-pronta" style="display: none; margin-top: 0.5rem;">
+                  <span><i class="fas fa-key" style="color: #f0a500;"></i> Matrícula gerada:</span>
+                  <span id="codigoGeradoValor" class="codigo-gerado">XXXXXX</span>
+                  <button type="button" id="btnCopiarCodigo" class="btn-gerar" style="padding: 0.3rem 1rem; font-size: 0.8rem;">
+                    <i class="fas fa-copy"></i> Copiar
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div>
+              <h4 style="margin-bottom: 0.75rem; color: white;"><i class="fas fa-list"></i> Matrículas Ativas</h4>
+              <div id="listaMatriculas">
+                <div class="loading"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GERENCIAR CONTEÚDOS -->
+          <div class="admin-section">
+            <h2><i class="fas fa-plus-circle" style="color: #7c3aed;"></i> Gerenciar Conteúdos</h2>
+            
+            <form id="formConteudo" class="admin-form" enctype="multipart/form-data">
+              <div class="form-row">
+                <div>
+                  <label for="titulo"><i class="fas fa-heading"></i> Título</label>
+                  <input type="text" id="titulo" placeholder="Ex: Curso de JavaScript Avançado" required />
+                </div>
+                <div>
+                  <label for="tipo"><i class="fas fa-tag"></i> Tipo</label>
+                  <select id="tipo" required>
+                    <option value="video">Vídeo</option>
+                    <option value="pdf">PDF</option>
+                    <option value="imagem">Imagem</option>
+                    <option value="link">Link</option>
+                    <option value="texto">Texto</option>
+                    <option value="arquivo">Arquivo</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div>
+                <label for="descricao"><i class="fas fa-align-left"></i> Descrição</label>
+                <textarea id="descricao" placeholder="Descreva o conteúdo..." required></textarea>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label for="arquivo"><i class="fas fa-paperclip"></i> URL (opcional)</label>
+                  <input type="text" id="arquivo" placeholder="URL do vídeo, link do PDF..." />
+                </div>
+                <div>
+                  <label for="acesso"><i class="fas fa-lock"></i> Tipo de Acesso</label>
+                  <select id="acesso" required>
+                    <option value="publico">Público (Grátis)</option>
+                    <option value="pago">Pago (Só com matrícula)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- ÁREA DE UPLOAD DE ARQUIVO -->
+              <div>
+                <label><i class="fas fa-upload"></i> Upload de Arquivo</label>
+                <div id="fileUploadArea" class="file-upload-area">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <p>Clique ou arraste um arquivo aqui</p>
+                  <p style="font-size: 0.75rem; color: #64748b;">Suporta: PDF, TXT, JPG, PNG, MP4, etc (máx 50MB)</p>
+                  <div class="file-name" id="fileName"></div>
+                  <div class="upload-progress" id="uploadProgress">
+                    <div class="progress-bar" id="progressBar"></div>
+                  </div>
+                  <div class="upload-status" id="uploadStatus"></div>
+                </div>
+                <input type="file" id="fileInput" class="file-input-hidden" />
+              </div>
+
+              <button type="submit" id="btnSalvarConteudo" class="btn-enviar">
+                <i class="fas fa-save"></i> Salvar Conteúdo
+              </button>
+            </form>
+
+            <div class="admin-section">
+              <h3><i class="fas fa-list" style="color: #7c3aed;"></i> Conteúdos</h3>
+              <div id="listaConteudos">
+                <div class="loading"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feito com <i class="fas fa-heart" style="color: #f0a500;"></i> e <i class="fas fa-mug-hot"></i> por um dev que se importa</p>
+      <p class="footer-small">2026 — dev.space</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      const SENHA_ADMIN = '0800';
+      const telaLogin = document.getElementById('telaLoginAdmin');
+      const painelAdmin = document.getElementById('painelAdmin');
+      const formLogin = document.getElementById('formLoginAdmin');
+      const inputSenha = document.getElementById('senhaAdmin');
+      const mensagemLogin = document.getElementById('mensagemLoginAdmin');
+
+      // ===== VERIFICA SE JÁ ESTÁ LOGADO =====
+      if (localStorage.getItem('adminLogado') === 'true') {
+        telaLogin.style.display = 'none';
+        painelAdmin.style.display = 'block';
+        carregarDados();
+        carregarStatusLive();
+      }
+
+      // ===== LOGIN ADMIN =====
+      formLogin.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const senha = inputSenha.value.trim();
+
+        if (senha === SENHA_ADMIN) {
+          localStorage.setItem('adminLogado', 'true');
+          telaLogin.style.display = 'none';
+          painelAdmin.style.display = 'block';
+          mensagemLogin.textContent = '';
+          inputSenha.value = '';
+          carregarDados();
+          carregarStatusLive();
+        } else {
+          mensagemLogin.innerHTML = '<i class="fas fa-times-circle"></i> Senha incorreta. Tente novamente.';
+          inputSenha.value = '';
+          inputSenha.focus();
+          inputSenha.classList.add('senha-incorreta');
+          setTimeout(() => {
+            inputSenha.classList.remove('senha-incorreta');
+          }, 500);
+        }
+      });
+
+      // ===== CARREGAR STATUS DA LIVE =====
+      async function carregarStatusLive() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('live_status')
+            .select('*')
+            .eq('id', 1)
+            .single();
+
+          if (error && error.code !== 'PGRST116') throw error;
+
+          const statusBadge = document.getElementById('liveStatusAdmin');
+          const statusText = document.getElementById('liveStatusText');
+
+          if (data && data.ativa) {
+            statusBadge.className = 'live-status-badge online';
+            statusText.textContent = '🔴 Ao Vivo!';
+          } else {
+            statusBadge.className = 'live-status-badge offline';
+            statusText.textContent = 'Offline';
+          }
+        } catch (error) {
+          console.log('⚠️ Nenhuma live ativa');
+        }
+      }
+
+      // ===== FUNÇÕES SUPABASE =====
+      async function carregarMatriculas() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('matriculas')
+            .select('*')
+            .order('id', { ascending: false });
+
+          if (error) throw error;
+          return data || [];
+        } catch (error) {
+          console.error('Erro ao carregar matrículas:', error);
+          return [];
+        }
+      }
+
+      async function salvarMatricula(nome, codigo) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('matriculas')
+            .insert([{ nome, codigo, status: 'ativa' }])
+            .select();
+
+          if (error) throw error;
+          return data;
+        } catch (error) {
+          console.error('Erro ao salvar matrícula:', error);
+          throw error;
+        }
+      }
+
+      async function excluirMatricula(id) {
+        try {
+          const { error } = await supabaseClient
+            .from('matriculas')
+            .delete()
+            .eq('id', id);
+
+          if (error) throw error;
+          return true;
+        } catch (error) {
+          console.error('Erro ao excluir matrícula:', error);
+          throw error;
+        }
+      }
+
+      async function carregarConteudos() {
+        try {
+          const { data, error } = await supabaseClient
+            .from('conteudos')
+            .select('*')
+            .order('id', { ascending: false });
+
+          if (error) throw error;
+          return data || [];
+        } catch (error) {
+          console.error('Erro ao carregar conteúdos:', error);
+          return [];
+        }
+      }
+
+      async function salvarConteudo(titulo, tipo, descricao, arquivo, acesso) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('conteudos')
+            .insert([{ titulo, tipo, descricao, arquivo, acesso }])
+            .select();
+
+          if (error) throw error;
+          return data;
+        } catch (error) {
+          console.error('Erro ao salvar conteúdo:', error);
+          throw error;
+        }
+      }
+
+      async function excluirConteudo(id) {
+        try {
+          const { error } = await supabaseClient
+            .from('conteudos')
+            .delete()
+            .eq('id', id);
+
+          if (error) throw error;
+          return true;
+        } catch (error) {
+          console.error('Erro ao excluir conteúdo:', error);
+          throw error;
+        }
+      }
+
+      // ===== UPLOAD DE ARQUIVO =====
+      async function uploadArquivo(file) {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+        const filePath = `conteudos/${fileName}`;
+
+        try {
+          const { data, error } = await supabaseClient.storage
+            .from('conteudos')
+            .upload(filePath, file);
+
+          if (error) throw error;
+
+          const { data: urlData } = supabaseClient.storage
+            .from('conteudos')
+            .getPublicUrl(filePath);
+
+          return urlData.publicUrl;
+        } catch (error) {
+          console.error('Erro ao fazer upload:', error);
+          throw error;
+        }
+      }
+
+      function gerarCodigo() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let codigo = '';
+        for (let i = 0; i < 6; i++) {
+          codigo += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return codigo;
+      }
+
+      // ===== RENDERIZAR MATRÍCULAS =====
+      async function renderizarMatriculas() {
+        const lista = document.getElementById('listaMatriculas');
+        const matriculas = await carregarMatriculas();
+
+        if (matriculas.length === 0) {
+          lista.innerHTML = `
+            <div class="sem-conteudos">
+              <i class="fas fa-users" style="font-size: 1.5rem; color: #64748b; display: block; margin-bottom: 0.3rem;"></i>
+              Nenhuma matrícula cadastrada.
+            </div>
+          `;
+          return;
+        }
+
+        lista.innerHTML = matriculas.map(item => `
+          <div class="item-admin">
+            <div class="info">
+              <strong>${item.nome}</strong>
+              <small>
+                <i class="fas fa-id-card"></i> ${item.codigo}
+                <span class="tag-status ativa">Ativa</span>
+              </small>
+            </div>
+            <div class="acoes">
+              <button class="btn-copiar" data-codigo="${item.codigo}" title="Copiar matrícula">
+                <i class="fas fa-copy"></i>
+              </button>
+              <button class="btn-excluir" data-id="${item.id}" title="Excluir">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('#listaMatriculas .btn-copiar').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const codigo = this.dataset.codigo;
+            navigator.clipboard.writeText(codigo).then(() => {
+              this.innerHTML = '<i class="fas fa-check"></i>';
+              setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-copy"></i>';
+              }, 2000);
+            });
+          });
+        });
+
+        document.querySelectorAll('#listaMatriculas .btn-excluir').forEach(btn => {
+          btn.addEventListener('click', async function() {
+            const id = parseInt(this.dataset.id);
+            if (confirm('Tem certeza que deseja excluir esta matrícula?')) {
+              try {
+                await excluirMatricula(id);
+                await renderizarMatriculas();
+              } catch (error) {
+                alert('Erro ao excluir matrícula.');
+              }
+            }
+          });
+        });
+      }
+
+      // ===== RENDERIZAR CONTEÚDOS =====
+      async function renderizarConteudos() {
+        const lista = document.getElementById('listaConteudos');
+        const conteudos = await carregarConteudos();
+
+        if (conteudos.length === 0) {
+          lista.innerHTML = `
+            <div class="sem-conteudos">
+              <i class="fas fa-inbox" style="font-size: 1.5rem; color: #64748b; display: block; margin-bottom: 0.3rem;"></i>
+              Nenhum conteúdo cadastrado.
+            </div>
+          `;
+          return;
+        }
+
+        lista.innerHTML = conteudos.map(item => `
+          <div class="item-admin">
+            <div class="info">
+              <strong>${item.titulo}</strong>
+              <small>
+                <i class="fas fa-${item.tipo === 'video' ? 'video' : item.tipo === 'pdf' ? 'file-pdf' : item.tipo === 'imagem' ? 'image' : item.tipo === 'link' ? 'link' : item.tipo === 'arquivo' ? 'file' : 'file-alt'}"></i>
+                ${item.tipo}
+                <span class="tag-status ${item.acesso}">${item.acesso === 'publico' ? 'Público' : 'Pago'}</span>
+                ${item.arquivo ? `<a href="${item.arquivo}" target="_blank" style="color: #3b82f6; margin-left: 0.5rem;"><i class="fas fa-external-link-alt"></i></a>` : ''}
+              </small>
+            </div>
+            <div class="acoes">
+              <button class="btn-excluir-conteudo" data-id="${item.id}" title="Excluir">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.btn-excluir-conteudo').forEach(btn => {
+          btn.addEventListener('click', async function() {
+            const id = parseInt(this.dataset.id);
+            if (confirm('Tem certeza que deseja excluir este conteúdo?')) {
+              try {
+                await excluirConteudo(id);
+                await renderizarConteudos();
+                await atualizarCards();
+              } catch (error) {
+                alert('Erro ao excluir conteúdo.');
+              }
+            }
+          });
+        });
+      }
+
+      // ===== FORMULÁRIO MATRÍCULA =====
+      const formMatricula = document.getElementById('formMatricula');
+      const btnGerar = document.getElementById('btnGerarCodigo');
+      const codigoGeradoDiv = document.getElementById('codigoGerado');
+      const codigoGeradoValor = document.getElementById('codigoGeradoValor');
+      const btnCopiar = document.getElementById('btnCopiarCodigo');
+      let ultimoCodigoGerado = '';
+
+      btnGerar.addEventListener('click', function() {
+        ultimoCodigoGerado = gerarCodigo();
+        codigoGeradoValor.textContent = ultimoCodigoGerado;
+        codigoGeradoDiv.style.display = 'flex';
+      });
+
+      btnCopiar.addEventListener('click', function() {
+        navigator.clipboard.writeText(ultimoCodigoGerado).then(() => {
+          btnCopiar.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+          setTimeout(() => {
+            btnCopiar.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+          }, 2000);
+        });
+      });
+
+      formMatricula.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const nome = document.getElementById('nomeEstudanteInput').value.trim();
+
+        if (!nome) {
+          alert('Preencha o nome do estudante.');
+          return;
+        }
+
+        if (!ultimoCodigoGerado) {
+          alert('Clique em "Gerar Matrícula" primeiro.');
+          return;
+        }
+
+        try {
+          await salvarMatricula(nome, ultimoCodigoGerado);
+          document.getElementById('nomeEstudanteInput').value = '';
+          codigoGeradoDiv.style.display = 'none';
+          ultimoCodigoGerado = '';
+          await renderizarMatriculas();
+          alert('Matrícula cadastrada com sucesso!');
+        } catch (error) {
+          alert('Erro ao cadastrar matrícula. Verifique se o código já existe.');
+        }
+      });
+
+      // ===== UPLOAD DE ARQUIVO - EVENTOS =====
+      const fileUploadArea = document.getElementById('fileUploadArea');
+      const fileInput = document.getElementById('fileInput');
+      const fileName = document.getElementById('fileName');
+      const uploadProgress = document.getElementById('uploadProgress');
+      const progressBar = document.getElementById('progressBar');
+      const uploadStatus = document.getElementById('uploadStatus');
+      let arquivoSelecionado = null;
+
+      fileUploadArea.addEventListener('click', function() {
+        fileInput.click();
+      });
+
+      fileUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+      });
+
+      fileUploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+      });
+
+      fileUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          processarArquivo(files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+          processarArquivo(this.files[0]);
+        }
+      });
+
+      function processarArquivo(file) {
+        if (file.size > 50 * 1024 * 1024) {
+          alert('Arquivo muito grande! Máximo 50MB.');
+          return;
+        }
+
+        arquivoSelecionado = file;
+        fileName.textContent = `📎 ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        uploadStatus.textContent = '✅ Arquivo selecionado. Clique em "Salvar Conteúdo" para enviar.';
+        uploadStatus.style.color = '#34d399';
+        uploadProgress.style.display = 'none';
+      }
+
+      // ===== FORMULÁRIO CONTEÚDO =====
+      const formConteudo = document.getElementById('formConteudo');
+      const btnSalvar = document.getElementById('btnSalvarConteudo');
+
+      formConteudo.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const titulo = document.getElementById('titulo').value.trim();
+        const tipo = document.getElementById('tipo').value;
+        const descricao = document.getElementById('descricao').value.trim();
+        const arquivoUrlInput = document.getElementById('arquivo').value.trim();
+        const acesso = document.getElementById('acesso').value;
+
+        if (!titulo || !descricao) {
+          alert('Preencha o título e a descrição.');
+          return;
+        }
+
+        btnSalvar.disabled = true;
+        btnSalvar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+        try {
+          let urlFinal = arquivoUrlInput;
+
+          if (arquivoSelecionado) {
+            uploadProgress.style.display = 'block';
+            uploadStatus.textContent = '⏳ Enviando arquivo...';
+            uploadStatus.style.color = '#fbbf24';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+              progress += 10;
+              if (progress > 90) progress = 90;
+              progressBar.style.width = progress + '%';
+            }, 200);
+
+            try {
+              urlFinal = await uploadArquivo(arquivoSelecionado);
+              clearInterval(interval);
+              progressBar.style.width = '100%';
+              uploadStatus.textContent = '✅ Arquivo enviado com sucesso!';
+              uploadStatus.style.color = '#34d399';
+              await new Promise(resolve => setTimeout(resolve, 500));
+            } catch (error) {
+              clearInterval(interval);
+              uploadStatus.textContent = '❌ Erro ao enviar arquivo.';
+              uploadStatus.style.color = '#f87171';
+              throw error;
+            }
+          }
+
+          await salvarConteudo(titulo, tipo, descricao, urlFinal, acesso);
+          formConteudo.reset();
+          arquivoSelecionado = null;
+          fileName.textContent = '';
+          uploadProgress.style.display = 'none';
+          progressBar.style.width = '0%';
+          uploadStatus.textContent = '';
+          document.getElementById('arquivo').value = '';
+
+          await renderizarConteudos();
+          await atualizarCards();
+          alert('Conteúdo salvo com sucesso!');
+        } catch (error) {
+          alert('Erro ao salvar conteúdo.');
+        } finally {
+          btnSalvar.disabled = false;
+          btnSalvar.innerHTML = '<i class="fas fa-save"></i> Salvar Conteúdo';
+        }
+      });
+
+      // ===== ATUALIZAR CARDS =====
+      async function atualizarCards() {
+        const conteudos = await carregarConteudos();
+        const publicos = conteudos.filter(c => c.acesso === 'publico');
+
+        function criarCards(lista, limite = 20) {
+          const exibir = lista.slice(0, limite);
+          if (exibir.length === 0) {
+            return `<p style="text-align: center; color: #a8b2d1; grid-column: 1 / -1; padding: 2rem 0;">
+              <i class="fas fa-inbox" style="font-size: 2rem; color: #64748b; display: block; margin-bottom: 0.5rem;"></i>
+              Nenhum conteúdo disponível.
+            </p>`;
+          }
+          return exibir.map((item, index) => `
+            <div class="card" style="animation: fadeInUp 0.6s ease ${index * 0.1}s forwards; opacity: 0;">
+              <span class="card-tag gratuito">Grátis</span>
+              <h3>${item.titulo}</h3>
+              <p>${item.descricao}</p>
+              ${item.arquivo ? `<a href="${item.arquivo}" target="_blank" class="card-link"><i class="fas fa-external-link-alt"></i> Acessar</a>` : `<span class="card-link" style="color: #64748b; cursor: default;">Em breve</span>`}
+            </div>
+          `).join('');
+        }
+
+        const destaqueGrid = document.getElementById('cardsDestaque');
+        const todosGrid = document.getElementById('todosConteudos');
+
+        if (destaqueGrid) {
+          destaqueGrid.innerHTML = criarCards(publicos, 3);
+        }
+        if (todosGrid) {
+          todosGrid.innerHTML = criarCards(publicos, 20);
+        }
+      }
+
+      // ===== CARREGAR DADOS =====
+      async function carregarDados() {
+        await renderizarMatriculas();
+        await renderizarConteudos();
+        await atualizarCards();
+      }
+
+      // ===== ATUALIZAR STATUS DA LIVE PERIODICAMENTE =====
+      setInterval(carregarStatusLive, 10000);
+
+    })();
+  </script>
+</body>
+</html>

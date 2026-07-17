@@ -1,0 +1,10 @@
+1. ADMIN abre live-admin.html
+2. ADMIN clica "Iniciar Live"
+3. ADMIN compartilha a tela
+4. ADMIN copia o ID da live (ex: ABCD1234)
+5. ADMIN compartilha o ID com os alunos
+6. ALUNO abre Área Paga → live-viewer.html
+7. ALUNO digita o ID (ABCD1234)
+8. ALUNO clica "Assistir"
+9. ALUNO vê a tela do professor em tempo real!
+10. Chat funciona em tempo real!
